@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ImportCalc" />
+  <meta name="theme-color" content="#0B0F17" />
+  <title>ImportCalc • Chine → Madagascar</title>
+  <style>
+    /* --- DESIGN TOKENS & BASE --- */
+    :root {
+      --bg-base: #0B0F17;
+      --bg-card: #131A26;
+      --bg-input: #0E141F;
+      --bg-elevated: #1E293B;
+      --border: #1E293B;
+      --border-focus: #10B981;
+      --text-main: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --emerald: #10B981;
+      --emerald-hover: #34D399;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.32);
+      --cyan: #38BDF8;
+      --cyan-bg: rgba(56, 189, 248, 0.12);
+      --cyan-border: rgba(56, 189, 248, 0.32);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: calc(2.5rem + var(--safe-bottom));
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* --- HEADER --- */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
+    }
+
+    .header-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .brand-sub span {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.96);
+      background: var(--bg-elevated);
+    }
+
+    .btn-settings {
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-hover);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-settings:active {
+      transform: scale(0.96);
+    }
+
+    /* --- LAYOUT MAIN --- */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* --- INPUTS & LABELS --- */
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-box {
+      width: 100%;
+      height: 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0 12px;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-box.mono {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .input-box::placeholder {
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    .input-box:focus {
+      border-color: var(--emerald);
+    }
+
+    .input-box.cyan-focus:focus {
+      border-color: var(--cyan);
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 12px;
+      font-size: 12px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .input-has-suffix {
+      padding-right: 32px;
+    }
+
+    /* --- GRID 3 COLONNES COMMANDE --- */
+    .grid-order {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 0.9fr;
+      gap: 10px;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:active {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
+    .qty-input {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      text-align: center;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* --- SEGMENTED TRANSPORT --- */
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rate-pill {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      height: 38px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* --- CHIPS & ACCORDEON DIMENSIONS --- */
+    .chips-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .chip:active {
+      transform: scale(0.95);
+    }
+
+    .chip.active-cyan {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .chip.active-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-hover);
+    }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--cyan);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .dim-panel {
+      margin-top: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dim-input {
+      width: 100%;
+      height: 38px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0 10px;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .dim-input:focus {
+      border-color: var(--cyan);
+    }
+
+    /* --- SLIDER COMMISSION --- */
+    .divider-top {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .margin-control-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 2px solid var(--bg-base);
+      cursor: pointer;
+    }
+
+    .margin-direct-wrap {
+      position: relative;
+      width: 74px;
+      flex-shrink: 0;
+    }
+
+    .margin-direct-input {
+      width: 100%;
+      height: 38px;
+      background: var(--bg-input);
+      border: 1px solid var(--emerald-border);
+      border-radius: 9px;
+      padding: 0 22px 0 8px;
+      text-align: center;
+      color: var(--emerald-hover);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .margin-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .margin-chips-grid .chip {
+      text-align: center;
+      padding: 7px 4px;
+    }
+
+    /* --- CARTE RÉSULTATS --- */
+    .result-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .client-total {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+
+    .unit-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .profit-badge {
+      flex-shrink: 0;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: right;
+    }
+
+    .profit-badge-title {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--emerald-hover);
+    }
+
+    .profit-badge-val {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--emerald);
+      margin-top: 3px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sub-stat {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .sub-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sub-stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .cost-breakdown {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .cost-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .cost-line.total {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .cost-line.profit {
+      color: var(--emerald-hover);
+      font-weight: 700;
+    }
+
+    /* --- WHATSAPP SECTION --- */
+    .tone-switch {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tone-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tone-btn.active {
+      background: var(--bg-elevated);
+      color: var(--emerald-hover);
+    }
+
+    .wa-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: pre-line;
+      line-height: 1.5;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .btn-copy {
+      width: 100%;
+      height: 48px;
+      background: var(--emerald);
+      border: none;
+      border-radius: 12px;
+      color: #04130D;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-copy:active {
+      transform: scale(0.98);
+    }
+
+    .btn-copy.copied {
+      background: var(--cyan);
+      color: #06131D;
+    }
+
+    /* --- DRAWER PARAMETRES --- */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .backdrop.open {
+      opacity: 1;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      height: 62px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .drawer-body {
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .btn-done {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--emerald);
+      border: none;
+      color: #04130D;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .save-indicator {
+      font-size: 11px;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon mono">¥</div>
+        <div>
+          <div class="brand-title">ImportCalc</div>
+          <div class="brand-sub mono">1¥ = <span id="headerRateTag">650</span> Ar • Hors ligne</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="resetFormBtn" class="btn-ghost">Effacer</button>
+        <button type="button" id="openSettingsBtn" class="btn-settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Tarifs & Taux</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="container">
+
+    <!-- CARTE 1 : SAISIE COMMANDE -->
+    <section class="card">
+      <div>
+        <label for="itemName" class="field-label">Nom de l'article (optionnel)</label>
+        <input id="itemName" type="text" class="input-box" placeholder="Ex. Baskets sport, Sac à dos, Montre..." />
+      </div>
+
+      <div class="grid-order">
+        <div>
+          <label for="unitPriceRmb" class="field-label">Prix unitaire</label>
+          <div class="input-wrap">
+            <input id="unitPriceRmb" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" class="input-box mono input-has-suffix" />
+            <span class="input-suffix mono">¥</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="quantity" class="field-label">Quantité</label>
+          <div class="qty-control">
+            <button type="button" id="qtyMinus" class="qty-btn">−</button>
+            <input id="quantity" type="number" inputmode="numeric" min="1" value="1" class="qty-input" />
+            <button type="button" id="qtyPlus" class="qty-btn">+</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="chinaShipRmb" class="field-label" title="Livraison locale Chine">Livr. Chine</label>
+          <div class="input-wrap">
+            <input id="chinaShipRmb" type="number" inputmode="decimal" min="0" step="1" placeholder="0" class="input-box mono input-has-suffix" />
+            <span class="input-suffix mono">¥</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SÉLECTEUR TRANSPORT -->
+      <div>
+        <div class="row-between" style="margin-bottom: 6px;">
+          <span class="field-label" style="margin-bottom: 0;">Mode de transport</span>
+          <span id="activeFreightRateInfo" class="rate-pill mono">85 000 Ar / kg</span>
+        </div>
+        <div class="segmented">
+          <button type="button" id="modeAirBtn" class="seg-btn active">✈️ Aérien (kg)</button>
+          <button type="button" id="modeSeaBtn" class="seg-btn">🚢 Maritime (m³)</button>
+        </div>
+      </div>
+
+      <!-- SECTION AÉRIEN (KG) -->
+      <div id="airSection">
+        <div class="row-between" style="margin-bottom: 6px;">
+          <label for="weightKg" class="field-label" style="margin-bottom: 0;">Poids unitaire (kg)</label>
+          <span id="totalWeightHint" class="mono" style="font-size: 11px; color: var(--text-dim);">Total : 0.5 kg</span>
+        </div>
+        <div class="input-wrap">
+          <input id="weightKg" type="number" inputmode="decimal" min="0" step="0.05" value="0.5" class="input-box mono cyan-focus input-has-suffix" />
+          <span class="input-suffix mono">kg</span>
+        </div>
+        <div class="chips-row">
+          <button type="button" data-weight="0.2" class="chip weight-chip">0.2 kg</button>
+          <button type="button" data-weight="0.5" class="chip weight-chip">0.5 kg</button>
+          <button type="button" data-weight="1" class="chip weight-chip">1 kg</button>
+          <button type="button" data-weight="2" class="chip weight-chip">2 kg</button>
+        </div>
+      </div>
+
+      <!-- SECTION MARITIME (M³) -->
+      <div id="seaSection" class="hidden">
+        <div class="row-between" style="margin-bottom: 6px;">
+          <label for="volumeM3" class="field-label" style="margin-bottom: 0;">Volume unitaire (m³)</label>
+          <span id="totalVolumeHint" class="mono" style="font-size: 11px; color: var(--text-dim);">Total : 0.05 m³</span>
+        </div>
+        <div class="input-wrap">
+          <input id="volumeM3" type="number" inputmode="decimal" min="0" step="0.001" value="0.05" class="input-box mono cyan-focus input-has-suffix" />
+          <span class="input-suffix mono">m³</span>
+        </div>
+        <div class="chips-row">
+          <button type="button" data-vol="0.05" class="chip vol-chip">0.05 m³</button>
+          <button type="button" data-vol="0.1" class="chip vol-chip">0.1 m³</button>
+          <button type="button" data-vol="0.2" class="chip vol-chip">0.2 m³</button>
+          <button type="button" id="toggleDimCalcBtn" class="link-btn">
+            <span>L×l×H (cm)</span>
+            <span id="dimArrow">▾</span>
+          </button>
+        </div>
+
+        <!-- CALCULATEUR DIMENSIONS REPLIABLE -->
+        <div id="dimCalcPanel" class="dim-panel hidden">
+          <div class="row-between" style="font-size: 11px; color: var(--text-muted);">
+            <span>Dimensions colis en cm</span>
+            <span id="dimResultPreview" class="mono" style="color: var(--cyan); font-weight: 700;">0.05 m³</span>
+          </div>
+          <div class="grid-3">
+            <input id="dimL" type="number" inputmode="decimal" min="0" placeholder="Long." class="dim-input" />
+            <input id="dimW" type="number" inputmode="decimal" min="0" placeholder="Larg." class="dim-input" />
+            <input id="dimH" type="number" inputmode="decimal" min="0" placeholder="Haut." class="dim-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMISSION EN DIRECT -->
+      <div class="divider-top">
+        <div class="row-between" style="margin-bottom: 8px;">
+          <label for="liveMarginSlider" class="field-label" style="margin-bottom: 0;">Ma commission (%)</label>
+          <span id="marginAppliedNote" style="font-size: 11px; color: var(--text-dim);">Sur prix marchandise</span>
+        </div>
+        <div class="margin-control-row">
+          <input id="liveMarginSlider" type="range" min="0" max="60" step="1" value="20" />
+          <div class="margin-direct-wrap">
+            <input id="liveMarginInput" type="number" inputmode="decimal" min="0" max="200" step="1" value="20" class="margin-direct-input" />
+            <span class="input-suffix mono" style="right: 7px; color: var(--emerald);">%</span>
+          </div>
+        </div>
+        <div class="margin-chips-grid">
+          <button type="button" data-margin="10" class="chip margin-chip">10%</button>
+          <button type="button" data-margin="15" class="chip margin-chip">15%</button>
+          <button type="button" data-margin="20" class="chip margin-chip">20%</button>
+          <button type="button" data-margin="25" class="chip margin-chip">25%</button>
+          <button type="button" data-margin="30" class="chip margin-chip">30%</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARTE 2 : RÉSULTATS & MARGE -->
+    <section class="card">
+      <div class="result-hero">
+        <div>
+          <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Prix Total Client (livré Tana)</span>
+          <div id="clientTotalDisplay" class="client-total mono">0 Ar</div>
+          <div id="unitPriceClientHint" class="unit-hint mono hidden">
+            Soit <span id="unitPriceClientVal" style="color: var(--text-main); font-weight: 600;">0 Ar</span> / unité
+          </div>
+        </div>
+
+        <div class="profit-badge">
+          <span class="profit-badge-title">Ma Marge Nette</span>
+          <span id="netProfitBadge" class="profit-badge-val mono">+0 Ar (0%)</span>
+        </div>
+      </div>
+
+      <!-- ACOMPTE & RESTE -->
+      <div class="grid-2">
+        <div class="sub-stat">
+          <div class="sub-stat-label">
+            <span>Acompte (<span id="depositPctDisplay">70</span>%)</span>
+            <span style="color: var(--cyan); font-weight: 700;">MVola/OM</span>
+          </div>
+          <div id="depositAmountDisplay" class="sub-stat-val mono" style="color: var(--cyan);">0 Ar</div>
+        </div>
+
+        <div class="sub-stat">
+          <div class="sub-stat-label">
+            <span>Reste à la livraison</span>
+          </div>
+          <div id="balanceAmountDisplay" class="sub-stat-val mono" style="color: var(--text-secondary);">0 Ar</div>
+        </div>
+      </div>
+
+      <!-- COÛT RÉEL TOTAL (DÉTAIL CLAIR) -->
+      <div class="cost-breakdown mono">
+        <div class="cost-line">
+          <span>Article + Livr. Chine (<span id="detailRmb">0</span> ¥)</span>
+          <span id="detailGoodsAr" style="color: var(--text-secondary);">0 Ar</span>
+        </div>
+        <div class="cost-line">
+          <span>Fret international (<span id="detailFreightMeasure">0.5 kg</span>)</span>
+          <span id="detailFreightAr" style="color: var(--text-secondary);">0 Ar</span>
+        </div>
+        <div class="cost-line total">
+          <span>Coût réel total</span>
+          <span id="detailTotalCostAr">0 Ar</span>
+        </div>
+        <div class="cost-line profit">
+          <span>Marge nette (<span id="detailEffectivePct">0</span>%)</span>
+          <span id="detailMarginAr">+0 Ar</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARTE 3 : MESSAGE WHATSAPP -->
+    <section class="card">
+      <div class="row-between">
+        <span style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">Devis WhatsApp</span>
+        <div class="tone-switch">
+          <button type="button" id="toneMgBtn" class="tone-btn active">Malgache (Vary amin'anana)</button>
+          <button type="button" id="toneFrBtn" class="tone-btn">Français</button>
+        </div>
+      </div>
+
+      <div id="whatsappPreview" class="wa-box"></div>
+
+      <button type="button" id="copyWhatsappBtn" class="btn-copy">
+        <span id="copyBtnIcon">📋</span>
+        <span id="copyBtnLabel">Copier le message WhatsApp</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- TIROIR PARAMÈTRES (TARIFS & TAUX) -->
+  <div id="settingsBackdrop" class="backdrop hidden"></div>
+
+  <aside id="settingsDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div style="font-size: 15px; font-weight: 700;">Tarifs & Taux</div>
+        <div id="saveStatusText" class="save-indicator">Sauvegarde automatique active ✓</div>
+      </div>
+      <button type="button" id="closeSettingsBtn" class="btn-close">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div>
+        <label for="cfgRateRmb" class="field-label">Taux de change (1 RMB en Ariary)</label>
+        <div class="input-wrap">
+          <input id="cfgRateRmb" type="number" inputmode="decimal" step="5" class="input-box mono input-has-suffix" />
+          <span class="input-suffix mono">Ar</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="cfgAirRate" class="field-label">Tarif Aérien (Ar/kg)</label>
+          <input id="cfgAirRate" type="number" inputmode="decimal" step="1000" class="input-box mono cyan-focus" />
+        </div>
+        <div>
+          <label for="cfgSeaRate" class="field-label">Tarif Maritime (Ar/m³)</label>
+          <input id="cfgSeaRate" type="number" inputmode="decimal" step="50000" class="input-box mono cyan-focus" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="cfgDefaultMargin" class="field-label">Commission défaut (%)</label>
+          <input id="cfgDefaultMargin" type="number" inputmode="decimal" min="0" max="200" step="1" class="input-box mono" />
+        </div>
+        <div>
+          <label for="cfgDepositPct" class="field-label">Acompte client (%)</label>
+          <input id="cfgDepositPct" type="number" inputmode="numeric" min="0" max="100" step="5" class="input-box mono cyan-focus" />
+        </div>
+      </div>
+
+      <div>
+        <span class="field-label">Raccourcis acompte</span>
+        <div class="grid-3">
+          <button type="button" data-dep="50" class="chip dep-preset" style="text-align: center;">50%</button>
+          <button type="button" data-dep="70" class="chip dep-preset" style="text-align: center;">70%</button>
+          <button type="button" data-dep="100" class="chip dep-preset" style="text-align: center;">100%</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button type="button" id="restoreDefaultsBtn" class="btn-ghost">Réinitialiser tarifs</button>
+      <button type="button" id="doneSettingsBtn" class="btn-done">Terminé</button>
+    </div>
+  </aside>
+
+  <script>
+    // --- CONFIGURATION PAR DÉFAUT ---
+    const DEFAULT_CONFIG = {
+      rateRmb: 650,
+      airRate: 85000,
+      seaRate: 2200000,
+      defaultMarginPct: 20,
+      depositPct: 70
+    };
+
+    const DEFAULT_STATE = {
+      itemName: '',
+      unitPriceRmb: '',
+      quantity: 1,
+      chinaShipRmb: '',
+      mode: 'air',
+      weightKg: 0.5,
+      volumeM3: 0.05,
+      dimL: '',
+      dimW: '',
+      dimH: '',
+      marginPct: 20,
+      tone: 'mg'
+    };
+
+    const CONFIG_KEY = 'importcalc_offline_cfg_v1';
+    const STATE_KEY = 'importcalc_offline_state_v1';
+
+    let config = loadStorage(CONFIG_KEY, DEFAULT_CONFIG);
+    let state = loadStorage(STATE_KEY, { ...DEFAULT_STATE, marginPct: config.defaultMarginPct });
+
+    const $ = (id) => document.getElementById(id);
+
+    const ui = {
+      headerRateTag: $('headerRateTag'),
+      resetFormBtn: $('resetFormBtn'),
+      openSettingsBtn: $('openSettingsBtn'),
+      closeSettingsBtn: $('closeSettingsBtn'),
+      doneSettingsBtn: $('doneSettingsBtn'),
+      restoreDefaultsBtn: $('restoreDefaultsBtn'),
+      settingsBackdrop: $('settingsBackdrop'),
+      settingsDrawer: $('settingsDrawer'),
+      saveStatusText: $('saveStatusText'),
+
+      cfgRateRmb: $('cfgRateRmb'),
+      cfgAirRate: $('cfgAirRate'),
+      cfgSeaRate: $('cfgSeaRate'),
+      cfgDefaultMargin: $('cfgDefaultMargin'),
+      cfgDepositPct: $('cfgDepositPct'),
+
+      itemName: $('itemName'),
+      unitPriceRmb: $('unitPriceRmb'),
+      quantity: $('quantity'),
+      qtyMinus: $('qtyMinus'),
+      qtyPlus: $('qtyPlus'),
+      chinaShipRmb: $('chinaShipRmb'),
+
+      modeAirBtn: $('modeAirBtn'),
+      modeSeaBtn: $('modeSeaBtn'),
+      activeFreightRateInfo: $('activeFreightRateInfo'),
+
+      airSection: $('airSection'),
+      weightKg: $('weightKg'),
+      totalWeightHint: $('totalWeightHint'),
+
+      seaSection: $('seaSection'),
+      volumeM3: $('volumeM3'),
+      totalVolumeHint: $('totalVolumeHint'),
+      toggleDimCalcBtn: $('toggleDimCalcBtn'),
+      dimArrow: $('dimArrow'),
+      dimCalcPanel: $('dimCalcPanel'),
+      dimL: $('dimL'),
+      dimW: $('dimW'),
+      dimH: $('dimH'),
+      dimResultPreview: $('dimResultPreview'),
+
+      liveMarginSlider: $('liveMarginSlider'),
+      liveMarginInput: $('liveMarginInput'),
+
+      clientTotalDisplay: $('clientTotalDisplay'),
+      unitPriceClientHint: $('unitPriceClientHint'),
+      unitPriceClientVal: $('unitPriceClientVal'),
+      netProfitBadge: $('netProfitBadge'),
+      depositPctDisplay: $('depositPctDisplay'),
+      depositAmountDisplay: $('depositAmountDisplay'),
+      balanceAmountDisplay: $('balanceAmountDisplay'),
+
+      detailRmb: $('detailRmb'),
+      detailGoodsAr: $('detailGoodsAr'),
+      detailFreightMeasure: $('detailFreightMeasure'),
+      detailFreightAr: $('detailFreightAr'),
+      detailTotalCostAr: $('detailTotalCostAr'),
+      detailEffectivePct: $('detailEffectivePct'),
+      detailMarginAr: $('detailMarginAr'),
+
+      toneMgBtn: $('toneMgBtn'),
+      toneFrBtn: $('toneFrBtn'),
+      whatsappPreview: $('whatsappPreview'),
+      copyWhatsappBtn: $('copyWhatsappBtn'),
+      copyBtnIcon: $('copyBtnIcon'),
+      copyBtnLabel: $('copyBtnLabel')
+    };
+
+    // --- STOCKAGE LOCAL SÉCURISÉ ---
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
+      } catch {
+        return { ...fallback };
+      }
+    }
+
+    function saveStorage(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        // Ignore si stockage saturé ou bloqué
+      }
+    }
+
+    // --- FORMATAGE ---
+    function formatAr(amount) {
+      const n = Math.round(amount || 0);
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ar';
+    }
+
+    function roundFloat(num, dec = 4) {
+      return parseFloat((num || 0).toFixed(dec));
+    }
+
+    // --- TIROIR PARAMÈTRES ---
+    function openDrawer() {
+      ui.settingsBackdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        ui.settingsBackdrop.classList.add('open');
+        ui.settingsDrawer.classList.add('open');
+      });
+    }
+
+    function closeDrawer() {
+      ui.settingsBackdrop.classList.remove('open');
+      ui.settingsDrawer.classList.remove('open');
+      setTimeout(() => ui.settingsBackdrop.classList.add('hidden'), 240);
+    }
+
+    function syncConfigToInputs() {
+      ui.cfgRateRmb.value = config.rateRmb;
+      ui.cfgAirRate.value = config.airRate;
+      ui.cfgSeaRate.value = config.seaRate;
+      ui.cfgDefaultMargin.value = config.defaultMarginPct;
+      ui.cfgDepositPct.value = config.depositPct;
+      ui.headerRateTag.textContent = config.rateRmb;
+      updateFreightBadge();
+    }
+
+    function handleConfigChange() {
+      const prevDefault = config.defaultMarginPct;
+      config.rateRmb = Math.max(1, parseFloat(ui.cfgRateRmb.value) || DEFAULT_CONFIG.rateRmb);
+      config.airRate = Math.max(0, parseFloat(ui.cfgAirRate.value) || 0);
+      config.seaRate = Math.max(0, parseFloat(ui.cfgSeaRate.value) || 0);
+      config.defaultMarginPct = Math.max(0, parseFloat(ui.cfgDefaultMargin.value) ?? DEFAULT_CONFIG.defaultMarginPct);
+      config.depositPct = Math.min(100, Math.max(0, parseFloat(ui.cfgDepositPct.value) ?? DEFAULT_CONFIG.depositPct));
+
+      if (state.marginPct === prevDefault) {
+        state.marginPct = config.defaultMarginPct;
+        ui.liveMarginSlider.value = Math.min(60, state.marginPct);
+        ui.liveMarginInput.value = state.marginPct;
+      }
+
+      saveStorage(CONFIG_KEY, config);
+      ui.headerRateTag.textContent = config.rateRmb;
+      ui.saveStatusText.textContent = 'Enregistré automatiquement ✓';
+      updateFreightBadge();
+      calculateAndRender();
+    }
+
+    // --- SYNCHRONISATION ÉTAT SAISIE ---
+    function syncStateToInputs() {
+      ui.itemName.value = state.itemName;
+      ui.unitPriceRmb.value = state.unitPriceRmb;
+      ui.quantity.value = state.quantity;
+      ui.chinaShipRmb.value = state.chinaShipRmb;
+      ui.weightKg.value = state.weightKg;
+      ui.volumeM3.value = state.volumeM3;
+      ui.dimL.value = state.dimL;
+      ui.dimW.value = state.dimW;
+      ui.dimH.value = state.dimH;
+      ui.liveMarginSlider.value = Math.min(60, state.marginPct);
+      ui.liveMarginInput.value = state.marginPct;
+      ui.dimResultPreview.textContent = `${roundFloat(parseFloat(state.volumeM3) || 0, 4)} m³`;
+
+      applyTransportUI(state.mode);
+      applyToneUI(state.tone);
+    }
+
+    function applyTransportUI(mode) {
+      state.mode = mode;
+      if (mode === 'air') {
+        ui.modeAirBtn.classList.add('active');
+        ui.modeSeaBtn.classList.remove('active');
+        ui.airSection.classList.remove('hidden');
+        ui.seaSection.classList.add('hidden');
+      } else {
+        ui.modeSeaBtn.classList.add('active');
+        ui.modeAirBtn.classList.remove('active');
+        ui.seaSection.classList.remove('hidden');
+        ui.airSection.classList.add('hidden');
+      }
+      updateFreightBadge();
+    }
+
+    function updateFreightBadge() {
+      ui.activeFreightRateInfo.textContent = state.mode === 'air'
+        ? `${formatAr(config.airRate)} / kg`
+        : `${formatAr(config.seaRate)} / m³`;
+    }
+
+    function applyToneUI(tone) {
+      state.tone = tone;
+      if (tone === 'mg') {
+        ui.toneMgBtn.classList.add('active');
+        ui.toneFrBtn.classList.remove('active');
+      } else {
+        ui.toneFrBtn.classList.add('active');
+        ui.toneMgBtn.classList.remove('active');
+      }
+    }
+
+    // --- CALCULATEUR DIMENSIONS CM -> M³ ---
+    function computeVolumeFromDimensions() {
+      state.dimL = ui.dimL.value;
+      state.dimW = ui.dimW.value;
+      state.dimH = ui.dimH.value;
+
+      const l = Math.max(0, parseFloat(state.dimL) || 0);
+      const w = Math.max(0, parseFloat(state.dimW) || 0);
+      const h = Math.max(0, parseFloat(state.dimH) || 0);
+
+      if (l > 0 && w > 0 && h > 0) {
+        const m3 = roundFloat((l * w * h) / 1000000, 4);
+        state.volumeM3 = m3;
+        ui.volumeM3.value = m3;
+        ui.dimResultPreview.textContent = `${m3} m³`;
+      } else {
+        ui.dimResultPreview.textContent = `${roundFloat(parseFloat(ui.volumeM3.value) || 0, 4)} m³`;
+      }
+      calculateAndRender();
+    }
+
+    // --- CALCUL PRINCIPAL ---
+    function calculateAndRender() {
+      state.itemName = ui.itemName.value;
+      state.unitPriceRmb = ui.unitPriceRmb.value;
+      state.quantity = Math.max(1, parseInt(ui.quantity.value, 10) || 1);
+      state.chinaShipRmb = ui.chinaShipRmb.value;
+      state.weightKg = ui.weightKg.value;
+      state.volumeM3 = ui.volumeM3.value;
+
+      saveStorage(STATE_KEY, state);
+
+      const unitRmb = Math.max(0, parseFloat(state.unitPriceRmb) || 0);
+      const qty = state.quantity;
+      const chinaShipRmb = Math.max(0, parseFloat(state.chinaShipRmb) || 0);
+      const marginPct = Math.max(0, parseFloat(state.marginPct) || 0);
+
+      const unitWeight = Math.max(0, parseFloat(state.weightKg) || 0);
+      const unitVolume = Math.max(0, parseFloat(state.volumeM3) || 0);
+      const totalWeight = roundFloat(unitWeight * qty, 3);
+      const totalVolume = roundFloat(unitVolume * qty, 4);
+
+      ui.totalWeightHint.textContent = `Total : ${totalWeight} kg`;
+      ui.totalVolumeHint.textContent = `Total : ${totalVolume} m³`;
+
+      document.querySelectorAll('.weight-chip').forEach(btn => {
+        btn.classList.toggle('active-cyan', parseFloat(btn.dataset.weight) === unitWeight);
+      });
+      document.querySelectorAll('.vol-chip').forEach(btn => {
+        btn.classList.toggle('active-cyan', parseFloat(btn.dataset.vol) === unitVolume);
+      });
+      document.querySelectorAll('.margin-chip').forEach(btn => {
+        btn.classList.toggle('active-emerald', parseFloat(btn.dataset.margin) === marginPct);
+      });
+
+      const totalRmb = roundFloat((unitRmb * qty) + chinaShipRmb, 2);
+      const goodsCostAr = totalRmb * config.rateRmb;
+      const freightCostAr = state.mode === 'air'
+        ? totalWeight * config.airRate
+        : totalVolume * config.seaRate;
+
+      const realTotalCostAr = goodsCostAr + freightCostAr;
+
+      const rawMarginAr = unitRmb > 0 ? goodsCostAr * (marginPct / 100) : 0;
+      const rawClientTotal = realTotalCostAr + rawMarginAr;
+
+      const clientTotalAr = unitRmb > 0 ? Math.ceil(rawClientTotal / 100) * 100 : 0;
+      const netProfitAr = unitRmb > 0 ? Math.max(0, clientTotalAr - realTotalCostAr) : 0;
+      const effectivePct = realTotalCostAr > 0 ? roundFloat((netProfitAr / realTotalCostAr) * 100, 1) : 0;
+
+      const depPct = config.depositPct;
+      const depositAr = depPct === 100
+        ? clientTotalAr
+        : Math.round((clientTotalAr * (depPct / 100)) / 100) * 100;
+      const balanceAr = Math.max(0, clientTotalAr - depositAr);
+
+      ui.clientTotalDisplay.textContent = formatAr(clientTotalAr);
+
+      if (qty > 1 && clientTotalAr > 0) {
+        ui.unitPriceClientHint.classList.remove('hidden');
+        ui.unitPriceClientVal.textContent = formatAr(Math.round(clientTotalAr / qty));
+      } else {
+        ui.unitPriceClientHint.classList.add('hidden');
+      }
+
+      ui.netProfitBadge.textContent = `+${formatAr(netProfitAr)} (${effectivePct}%)`;
+      ui.depositPctDisplay.textContent = depPct;
+      ui.depositAmountDisplay.textContent = formatAr(depositAr);
+      ui.balanceAmountDisplay.textContent = formatAr(balanceAr);
+
+      ui.detailRmb.textContent = totalRmb;
+      ui.detailGoodsAr.textContent = formatAr(goodsCostAr);
+      ui.detailFreightMeasure.textContent = state.mode === 'air' ? `${totalWeight} kg` : `${totalVolume} m³`;
+      ui.detailFreightAr.textContent = formatAr(freightCostAr);
+      ui.detailTotalCostAr.textContent = formatAr(realTotalCostAr);
+      ui.detailEffectivePct.textContent = effectivePct;
+      ui.detailMarginAr.textContent = `+${formatAr(netProfitAr)}`;
+
+      renderWhatsapp({
+        name: state.itemName.trim(),
+        qty,
+        mode: state.mode,
+        totalWeight,
+        totalVolume,
+        clientTotalAr,
+        depPct,
+        depositAr,
+        balanceAr
+      });
+    }
+
+    // --- GÉNÉRATEUR DEVIS WHATSAPP ---
+    function renderWhatsapp(d) {
+      const label = d.name || 'Votre article';
+      const qtyTxt = d.qty > 1 ? ` (x${d.qty})` : '';
+      const measure = d.mode === 'air' ? `${d.totalWeight} kg` : `${d.totalVolume} m³`;
+
+      if (state.tone === 'mg') {
+        const transport = d.mode === 'air'
+          ? `✈️ Avion / Aérien (${measure} • tonga ao anatin'ny 7 - 12 andro)`
+          : `🚢 Bateau / Maritime (${measure} • tonga ao anatin'ny 35 - 45 andro)`;
+
+        const payment = d.depPct === 100
+          ? `• Paiement total (100%) alohan'ny commande : *${formatAr(d.clientTotalAr)}*`
+          : `• Avance (${d.depPct}%) : *${formatAr(d.depositAr)}*\n• Ambiny rehefa tonga eto Tana : *${formatAr(d.balanceAr)}*`;
+
+        ui.whatsappPreview.textContent =
+          `Salama tompoko ! Ity ny devis amin'ilay commande-nao :\n\n` +
+          `📦 *Entana :* ${label}${qtyTxt}\n` +
+          `🚚 *Fandefasana :* ${transport}\n` +
+          `💰 *Prix total tonga eto Tana :* *${formatAr(d.clientTotalAr)}*\n\n` +
+          `✅ *Fomba fandoavana vola (MVola / Orange Money) :*\n` +
+          `${payment}\n\n` +
+          `Lazao raha raikitra dia alefako ny commande !`;
+      } else {
+        const transport = d.mode === 'air'
+          ? `✈️ Fret Aérien (${measure} • délai env. 7 à 12 jours)`
+          : `🚢 Fret Maritime (${measure} • délai env. 35 à 45 jours)`;
+
+        const payment = d.depPct === 100
+          ? `• Règlement intégral (100%) à la validation : *${formatAr(d.clientTotalAr)}*`
+          : `• Acompte (${d.depPct}%) : *${formatAr(d.depositAr)}*\n• Solde à la livraison à Tana : *${formatAr(d.balanceAr)}*`;
+
+        ui.whatsappPreview.textContent =
+          `Bonjour ! Voici le devis pour votre commande :\n\n` +
+          `📦 *Article :* ${label}${qtyTxt}\n` +
+          `🚚 *Transport :* ${transport}\n` +
+          `💰 *Prix tout compris (livré à Tana) :* *${formatAr(d.clientTotalAr)}*\n\n` +
+          `✅ *Modalités de paiement (MVola / Orange Money) :*\n` +
+          `${payment}\n\n` +
+          `Confirmez-moi si vous souhaitez lancer la commande !`;
+      }
+    }
+
+    // --- COPIE PRESSE-PAPIERS 100% COMPATIBLE IOS ---
+    function copyWhatsappMessage() {
+      const text = ui.whatsappPreview.textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+
+      const range = document.createRange();
+      range.selectNodeContents(textarea);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      textarea.setSelectionRange(0, text.length);
+
+      try {
+        document.execCommand('copy');
+        ui.copyBtnIcon.textContent = '✓';
+        ui.copyBtnLabel.textContent = 'Copié !';
+        ui.copyWhatsappBtn.classList.add('copied');
+
+        clearTimeout(window._copyTimer);
+        window._copyTimer = setTimeout(() => {
+          ui.copyBtnIcon.textContent = '📋';
+          ui.copyBtnLabel.textContent = 'Copier le message WhatsApp';
+          ui.copyWhatsappBtn.classList.remove('copied');
+        }, 2000);
+      } catch (e) {
+      }
+
+      selection.removeAllRanges();
+      document.body.removeChild(textarea);
+    }
+
+    // --- ÉCOUTEURS D'ÉVÉNEMENTS ---
+    ui.openSettingsBtn.addEventListener('click', openDrawer);
+    ui.closeSettingsBtn.addEventListener('click', closeDrawer);
+    ui.doneSettingsBtn.addEventListener('click', closeDrawer);
+    ui.settingsBackdrop.addEventListener('click', closeDrawer);
+
+    [ui.cfgRateRmb, ui.cfgAirRate, ui.cfgSeaRate, ui.cfgDefaultMargin, ui.cfgDepositPct].forEach(el => {
+      el.addEventListener('input', handleConfigChange);
+    });
+
+    document.querySelectorAll('.dep-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.cfgDepositPct.value = btn.dataset.dep;
+        handleConfigChange();
+      });
+    });
+
+    ui.restoreDefaultsBtn.addEventListener('click', () => {
+      config = { ...DEFAULT_CONFIG };
+      saveStorage(CONFIG_KEY, config);
+      state.marginPct = config.defaultMarginPct;
+      ui.liveMarginSlider.value = Math.min(60, state.marginPct);
+      ui.liveMarginInput.value = state.marginPct;
+      syncConfigToInputs();
+      calculateAndRender();
+    });
+
+    [ui.itemName, ui.unitPriceRmb, ui.quantity, ui.chinaShipRmb, ui.weightKg].forEach(el => {
+      el.addEventListener('input', calculateAndRender);
+    });
+
+    ui.volumeM3.addEventListener('input', () => {
+      ui.dimResultPreview.textContent = `${roundFloat(parseFloat(ui.volumeM3.value) || 0, 4)} m³`;
+      calculateAndRender();
+    });
+
+    [ui.dimL, ui.dimW, ui.dimH].forEach(el => {
+      el.addEventListener('input', computeVolumeFromDimensions);
+    });
+
+    ui.qtyMinus.addEventListener('click', () => {
+      const val = parseInt(ui.quantity.value, 10) || 1;
+      if (val > 1) {
+        ui.quantity.value = val - 1;
+        calculateAndRender();
+      }
+    });
+
+    ui.qtyPlus.addEventListener('click', () => {
+      const val = parseInt(ui.quantity.value, 10) || 1;
+      ui.quantity.value = val + 1;
+      calculateAndRender();
+    });
+
+    ui.modeAirBtn.addEventListener('click', () => {
+      applyTransportUI('air');
+      calculateAndRender();
+    });
+
+    ui.modeSeaBtn.addEventListener('click', () => {
+      applyTransportUI('sea');
+      calculateAndRender();
+    });
+
+    document.querySelectorAll('.weight-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.weightKg.value = btn.dataset.weight;
+        calculateAndRender();
+      });
+    });
+
+    document.querySelectorAll('.vol-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.volumeM3.value = btn.dataset.vol;
+        ui.dimL.value = '';
+        ui.dimW.value = '';
+        ui.dimH.value = '';
+        state.dimL = '';
+        state.dimW = '';
+        state.dimH = '';
+        ui.dimResultPreview.textContent = `${btn.dataset.vol} m³`;
+        calculateAndRender();
+      });
+    });
+
+    ui.toggleDimCalcBtn.addEventListener('click', () => {
+      const isHidden = ui.dimCalcPanel.classList.toggle('hidden');
+      ui.dimArrow.textContent = isHidden ? '▾' : '▴';
+    });
+
+    ui.liveMarginSlider.addEventListener('input', () => {
+      state.marginPct = parseFloat(ui.liveMarginSlider.value) || 0;
+      ui.liveMarginInput.value = state.marginPct;
+      calculateAndRender();
+    });
+
+    ui.liveMarginInput.addEventListener('input', () => {
+      const val = Math.max(0, parseFloat(ui.liveMarginInput.value) || 0);
+      state.marginPct = val;
+      ui.liveMarginSlider.value = Math.min(60, val);
+      calculateAndRender();
+    });
+
+    document.querySelectorAll('.margin-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = parseFloat(btn.dataset.margin);
+        state.marginPct = val;
+        ui.liveMarginSlider.value = Math.min(60, val);
+        ui.liveMarginInput.value = val;
+        calculateAndRender();
+      });
+    });
+
+    ui.toneMgBtn.addEventListener('click', () => {
+      applyToneUI('mg');
+      calculateAndRender();
+    });
+
+    ui.toneFrBtn.addEventListener('click', () => {
+      applyToneUI('fr');
+      calculateAndRender();
+    });
+
+    ui.copyWhatsappBtn.addEventListener('click', copyWhatsappMessage);
+
+    ui.resetFormBtn.addEventListener('click', () => {
+      state = {
+        ...DEFAULT_STATE,
+        mode: state.mode,
+        tone: state.tone,
+        marginPct: config.defaultMarginPct
+      };
+      syncStateToInputs();
+      calculateAndRender();
+      ui.unitPriceRmb.focus();
+    });
+
+    // --- DÉMARRAGE ---
+    syncConfigToInputs();
+    syncStateToInputs();
+    calculateAndRender();
+
+    // --- ACTIVATION HORS LIGNE (SERVICE WORKER) ---
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
